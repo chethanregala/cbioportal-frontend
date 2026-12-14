@@ -10,6 +10,7 @@ import {
     toFixedWithoutTrailingZeros,
     getPercentage,
     shortenStudyName,
+    toConditionalPrecisionWithMinimumString,
 } from 'shared/lib/FormatUtils';
 import { toConditionalPrecision } from './NumberUtils';
 import expect from 'expect';
@@ -77,6 +78,73 @@ describe('#formatSignificanceValueWithStyle()', () => {
             <b>
                 <span>0.0300</span>
             </b>
+        );
+    });
+});
+
+describe('#toConditionalPrecisionWithMinimumString()', () => {
+    it('returns the lower bound for zero and values below the minimum exponent', () => {
+        assert.equal(
+            toConditionalPrecisionWithMinimumString(0, 3, 0.01, -10),
+            '<10^-10'
+        );
+        assert.equal(
+            toConditionalPrecisionWithMinimumString(1e-12, 3, 0.01, -10),
+            '<10^-10'
+        );
+    });
+
+    it('returns the boundary exponent value unchanged', () => {
+        assert.equal(
+            toConditionalPrecisionWithMinimumString(1e-10, 3, 0.01, -10),
+            '1.00e-10'
+        );
+    });
+
+    it('returns ordinary values with conditional precision', () => {
+        assert.equal(
+            toConditionalPrecisionWithMinimumString(0.05, 3, 0.01, -10),
+            '0.0500'
+        );
+        assert.equal(
+            toConditionalPrecisionWithMinimumString(0.005, 3, 0.01, -10),
+            '5.000e-3'
+        );
+    });
+});
+
+describe('#toConditionalPrecisionWithMinimum()', () => {
+    it('returns the lower bound for zero and values below the minimum exponent', () => {
+        const expected = '<span>&lt; 10<sup>-10</sup></span>';
+        assert.equal(
+            renderToStaticMarkup(
+                <>{toConditionalPrecisionWithMinimum(0, 3, 0.01, -10)}</>
+            ),
+            expected
+        );
+        assert.equal(
+            renderToStaticMarkup(
+                <>{toConditionalPrecisionWithMinimum(1e-12, 3, 0.01, -10)}</>
+            ),
+            expected
+        );
+    });
+
+    it('returns the boundary exponent value unchanged', () => {
+        assert.equal(
+            renderToStaticMarkup(
+                <>{toConditionalPrecisionWithMinimum(1e-10, 3, 0.01, -10)}</>
+            ),
+            '1.00e-10'
+        );
+    });
+
+    it('returns ordinary values with conditional precision', () => {
+        assert.equal(
+            renderToStaticMarkup(
+                <>{toConditionalPrecisionWithMinimum(0.05, 3, 0.01, -10)}</>
+            ),
+            '0.0500'
         );
     });
 });
